@@ -88,6 +88,8 @@ import { authService } from '../services/auth.service';
 import { sqliteService } from '../services/sqlite.service';
 import { useAuthStore } from '../stores/auth.store';
 import { recherchePlantes } from '../utils/search';
+import { pushService } from '../services/push.service';
+import { annulerTout } from '../services/notification.service';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -123,8 +125,10 @@ function openPlant(plant: Plant) {
 }
 async function logout() {
   const userId = auth.user?.uid;
-  await authService.logout();
+  await annulerTout();
+  if (userId) await pushService.removeCurrentToken(userId);
   await sqliteService.clearUser(userId ?? '');
+  await authService.logout();
   await router.replace('/login');
 }
 

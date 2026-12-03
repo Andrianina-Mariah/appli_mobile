@@ -21,6 +21,7 @@ import { useRouter } from 'vue-router';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonInput, IonButton, IonText } from '@ionic/vue';
 import { authService } from '../services/auth.service';
 import { authErrorMessage } from '../utils/auth-errors';
+import { pushService } from '../services/push.service';
 
 const router = useRouter();
 const email = ref('');
@@ -31,7 +32,8 @@ const loading = ref(false);
 async function login() {
   loading.value = true; error.value = '';
   try {
-    await authService.login(email.value, password.value);
+    const credential = await authService.login(email.value, password.value);
+    await pushService.register(credential.user.uid);
     await router.replace('/plants');
   } catch (exception: unknown) {
     error.value = authErrorMessage((exception as { code?: string }).code ?? '');

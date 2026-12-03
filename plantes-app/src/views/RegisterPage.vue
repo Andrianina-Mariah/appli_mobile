@@ -19,17 +19,24 @@ import { useRouter } from 'vue-router';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonItem, IonInput, IonButton, IonText } from '@ionic/vue';
 import { authService } from '../services/auth.service';
 import { authErrorMessage } from '../utils/auth-errors';
+import { pushService } from '../services/push.service';
 
 const router = useRouter();
-const email = ref(''); const password = ref(''); const confirmation = ref('');
+const email = ref(''); const password = ref(''); const confirmation = ref('')
 const error = ref(''); const loading = ref(false);
 const valid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value) && password.value.length >= 6 && password.value === confirmation.value);
 
 async function register() {
   loading.value = true; error.value = '';
-  try { await authService.register(email.value, password.value); await router.replace('/plants'); }
-  catch (exception: unknown) { error.value = authErrorMessage((exception as { code?: string }).code ?? ''); }
-  finally { loading.value = false; }
+  try {
+    const credential = await authService.register(email.value, password.value);
+    await pushService.register(credential.user.uid);
+    await router.replace('/plants');
+  } catch (exception: unknown) {
+    error.value = authErrorMessage((exception as { code?: string }).code ?? '');
+  } finally {
+    loading.value = false;
+  }
 }
 </script>
 
