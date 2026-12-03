@@ -1,8 +1,10 @@
+
 name: Generate Android APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -16,13 +18,13 @@ jobs:
       - name: Installer Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '24'
 
       - name: Installer Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '21'
 
       - name: Installer Android SDK
         uses: android-actions/setup-android@v3
@@ -47,4 +49,4 @@ jobs:
         with:
           name: application-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-Rédiger
+          if-no-files-found: error
