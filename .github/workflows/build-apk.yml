@@ -34,7 +34,7 @@ jobs:
 
       - name: Installer les dependances
         working-directory: plantes-app
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Compiler Vue
         working-directory: plantes-app
