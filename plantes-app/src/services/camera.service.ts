@@ -9,9 +9,12 @@ export const cameraService = {
       permission = await Camera.requestPermissions({ permissions: ['camera'] });
       if (permission.camera !== 'granted') throw new Error('CAMERA_PERMISSION_DENIED');
     } else {
-      permission = await Camera.requestPermissions({ permissions: ['photos'] });
+      permission = await Camera.checkPermissions();
       if (permission.photos !== 'granted' && permission.photos !== 'limited') {
-        throw new Error('GALLERY_PERMISSION_DENIED');
+        const requested = await Camera.requestPermissions({ permissions: ['photos'] });
+        if (requested.photos !== 'granted' && requested.photos !== 'limited') {
+          throw new Error('GALLERY_PERMISSION_DENIED');
+        }
       }
     }
 

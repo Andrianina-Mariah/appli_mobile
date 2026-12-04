@@ -13,13 +13,6 @@
           <ion-item><ion-label>Prochain arrosage</ion-label><ion-note slot="end">{{ prochainArrosage(plant) }}</ion-note></ion-item>
         </ion-list>
         <p v-if="plant.notes">{{ plant.notes }}</p>
-        <section v-if="plant.historiqueArrosage?.length" class="history">
-          <h2>Historique d’arrosage</h2>
-          <ion-chip v-for="date in plant.historiqueArrosage" :key="date">
-            <ion-icon :icon="waterOutline" />
-            <ion-label>{{ date }}</ion-label>
-          </ion-chip>
-        </section>
         <ion-button expand="block" :disabled="watering" @click="marquerArrosee">J’ai arrosé</ion-button>
         <ion-button expand="block" fill="outline" :router-link="`/plants/${plant.id}/edit`">Modifier</ion-button>
         <ion-button expand="block" color="danger" fill="clear" @click="confirmDelete">Supprimer</ion-button>
@@ -31,8 +24,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { alertController, toastController, IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonSpinner, IonList, IonItem, IonLabel, IonNote, IonButton, IonChip, IonIcon } from '@ionic/vue';
-import { waterOutline } from 'ionicons/icons';
+import { alertController, toastController, IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonSpinner, IonList, IonItem, IonLabel, IonNote, IonButton } from '@ionic/vue';
 import type { Plant } from '../models/plant.model';
 import { plantService } from '../services/plant.service';
 import { storageService } from '../services/storage.service';

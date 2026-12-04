@@ -7,18 +7,16 @@
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <div v-if="loading" class="center"><ion-spinner /></div>
+      <ion-spinner v-if="loading" />
       <div v-else-if="evenements.length === 0" class="empty-state">
-        <ion-icon :icon="leafOutline" />
         <h2>Aucun arrosage enregistré</h2>
-        <p>Les arrosages effectués apparaîtront ici.</p>
+        <p>Cliquez sur J’ai arrosé dans une fiche pour ajouter un événement.</p>
       </div>
       <ion-list v-else lines="none">
-        <ion-item v-for="evenement in evenements" :key="`${evenement.plantId}-${evenement.date}`" class="history-item">
-          <div slot="start" class="history-icon"><ion-icon :icon="waterOutline" /></div>
+        <ion-item v-for="evenement in evenements" :key="`${evenement.plantId}-${evenement.date}`">
           <ion-label>
             <h2>{{ evenement.nom }}</h2>
-            <p>{{ evenement.date }}</p>
+            <p>Arrosée le {{ evenement.date }}</p>
           </ion-label>
         </ion-item>
       </ion-list>
@@ -28,33 +26,50 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { onIonViewWillEnter, IonPage, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent, IonSpinner, IonIcon, IonList, IonItem, IonLabel } from '@ionic/vue';
-import { leafOutline, waterOutline } from 'ionicons/icons';
+import { onIonViewWillEnter, IonPage, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent, IonSpinner, IonList, IonItem, IonLabel } from '@ionic/vue';
 import { useAuthStore } from '../stores/auth.store';
 import { plantService } from '../services/plant.service';
 
-interface Evenement { plantId: string; nom: string; date: string }
+interface Evenement {
+  plantId: string;
+  nom: string;
+  date: string;
+}
+
 const loading = ref(true);
 const evenements = ref<Evenement[]>([]);
 
-const loadHistorique = async () => {
+async function chargerHistorique() {
+  loading.value = true;
   const auth = useAuthStore();
-  if (auth.user) {
-    const plantes = await plantService.getPlants(auth.user.uid);
-    evenements.value = plantes.flatMap((plant) =>
-      (plant.historiqueArrosage ?? []).map((date) => ({ plantId: plant.id ?? '', nom: plant.nom, date }))
-    ).sort((a, b) => b.date.localeCompare(a.date));
+  if (!auth.user) {
+    evenements.value = [];
+    loading.value = false;
+    return;
   }
-  loading.value = false;
-};
 
-onIonViewWillEnter(loadHistorique);
+  let plantes;
+  try {
+    plantes = await plantService.refreshFromFirestore(auth.user.uid);
+  } catch {
+    plantes = await plantService.getPlants(auth.user.uid);
+  }
+
+  evenements.value = plantes
+    .flatMap((plant) => (plant.historiqueArrosage ?? []).map((date) => ({
+      plantId: plant.id ?? '',
+      nom: plant.nom,
+      date,
+    })))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  loading.value = false;
+}
+
+onIonViewWillEnter(chargerHistorique);
 </script>
 
 <style scoped>
-.center { display: grid; place-items: center; min-height: 240px; }
-.empty-state { text-align: center; padding: 72px 20px; color: var(--ion-color-medium); }
-.empty-state ion-icon { font-size: 64px; color: var(--ion-color-success); }
-.history-item { margin: 8px 0; border: 1px solid var(--ion-border-color); border-radius: 18px; }
-.history-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--app-water-soft); color: var(--ion-color-primary); }
+.empty-state { text-align: center; padding: 64px 16px; color: #17251f; }
+ion-item { margin: 8px 0; --background: #ffffff; border-radius: 14px; }
+h2, p { color: #17251f; }
 </style>

@@ -62,8 +62,19 @@ async function choosePhoto() {
   const sheet = await actionSheetController.create({ header: 'Choisir une photo', buttons: [{ text: 'Caméra', handler: () => void capture('camera') }, { text: 'Galerie', handler: () => void capture('gallery') }, { text: 'Annuler', role: 'cancel' }] }); await sheet.present();
 }
 async function capture(source: 'camera' | 'gallery') {
-  try { photoBlob.value = await cameraService.takePhoto(source); if (photoBlob.value) previewUrl.value = URL.createObjectURL(photoBlob.value); }
-  catch { const toast = await toastController.create({ message: 'Permission caméra refusée. Utilisez la galerie.', duration: 3500 }); await toast.present(); }
+  try {
+    photoBlob.value = await cameraService.takePhoto(source);
+    if (photoBlob.value) previewUrl.value = URL.createObjectURL(photoBlob.value);
+  } catch (error: unknown) {
+    const code = (error as { message?: string }).message;
+    const message = code === 'GALLERY_PERMISSION_DENIED'
+      ? 'Autorisez l’accès aux photos dans les paramètres Android.'
+      : code === 'CAMERA_PERMISSION_DENIED'
+        ? 'Autorisez l’accès à la caméra dans les paramètres Android.'
+        : 'Impossible d’ouvrir la galerie ou la caméra.';
+    const toast = await toastController.create({ message, duration: 4000, color: 'warning' });
+    await toast.present();
+  }
 }
 
 async function blobToBase64(blob: Blob): Promise<string> {
