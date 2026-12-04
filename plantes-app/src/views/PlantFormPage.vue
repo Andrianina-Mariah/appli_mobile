@@ -84,8 +84,12 @@ async function save() {
       try {
         plant.photoUrl = await storageService.uploadPlantPhoto(plant.userId, plantId, photoBlob.value);
         await plantService.savePlant(plant);
-      } catch {
-        const toast = await toastController.create({ message: 'Échec de l’upload. Enregistrement sans photo ?', duration: 4000, buttons: [{ text: 'Réessayer', handler: () => void save() }, { text: 'Sans photo', role: 'cancel' }] }); await toast.present();
+      } catch (error: unknown) {
+        console.error('Erreur upload photo', error);
+        const code = (error as { code?: string }).code ?? '';
+        const detail = code === 'storage/unauthorized' ? 'Accès Storage refusé' : 'Échec de l’upload';
+        const toast = await toastController.create({ message: `${detail}. Enregistrement sans photo ?`, duration: 5000, buttons: [{ text: 'Réessayer', handler: () => void save() }, { text: 'Sans photo', role: 'cancel' }] });
+        await toast.present();
       }
     }
     await annulerRappels(plant); await planifierRappels(plant);

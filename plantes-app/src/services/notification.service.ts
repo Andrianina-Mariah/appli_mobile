@@ -2,6 +2,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 
 import type { Plant } from '../models/plant.model';
 import { ajouterJours, prochainArrosage } from '../utils/plant-dates';
+
 import { settingsService } from './settings.service';
 import { sqliteService } from './sqlite.service';
 
@@ -35,7 +36,8 @@ export async function annulerRappels(plant: Plant): Promise<void> {
 }
 
 export async function annulerTout(): Promise<void> {
-  await LocalNotifications.cancel({ notifications: [] });
+  const plantes = await sqliteService.getAllForNotifications();
+  for (const plante of plantes) await annulerRappels(plante);
 }
 
 function dateHeureLocale(dateISO: string, heure: string): Date {

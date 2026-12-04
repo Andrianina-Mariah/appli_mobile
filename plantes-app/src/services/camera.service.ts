@@ -17,11 +17,15 @@ export const cameraService = {
     const photo = await Camera.getPhoto({
       quality: 70,
       width: 1024,
-      resultType: CameraResultType.Uri,
+      resultType: CameraResultType.Base64,
       source: source === 'camera' ? CameraSource.Camera : CameraSource.Photos,
     });
-    if (!photo.webPath) return null;
-    const response = await fetch(photo.webPath);
-    return response.blob();
+    if (!photo.base64String) return null;
+    const binary = atob(photo.base64String);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index++) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return new Blob([bytes], { type: 'image/jpeg' });
   },
 };

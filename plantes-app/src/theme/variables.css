@@ -18,3 +18,9 @@ ion-content { --background: #f5f8f4; }
 ion-toolbar { --border-width: 0 !important; }
 ion-card { border-radius: 20px; box-shadow: 0 10px 30px rgba(53,92,64,.08); }
 ion-menu { --width: 280px; }
+
+ion-title, h1, h2, h3, ion-card-title, ion-card-subtitle, ion-label, ion-item {
+  color: #203229;
+}
+.heure-active, .heure-suivante { color: #203229; }
+.heure-active strong, .heure-suivante strong { color: var(--ion-color-primary); }
