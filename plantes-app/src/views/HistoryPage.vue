@@ -25,8 +25,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { onIonViewWillEnter, IonPage, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent, IonSpinner, IonList, IonItem, IonLabel } from '@ionic/vue';
+import { IonPage, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent, IonSpinner, IonList, IonItem, IonLabel } from '@ionic/vue';
+import { onMounted, ref } from 'vue';
 import { useAuthStore } from '../stores/auth.store';
 import { plantService } from '../services/plant.service';
 
@@ -42,30 +42,38 @@ const evenements = ref<Evenement[]>([]);
 async function chargerHistorique() {
   loading.value = true;
   const auth = useAuthStore();
+  if (!auth.ready) await auth.init();
+
   if (!auth.user) {
     evenements.value = [];
     loading.value = false;
     return;
   }
 
-  let plantes;
+  let plantes = await plantService.getPlants(auth.user.uid);
+  evenements.value = construireEvenements(plantes);
+
   try {
     plantes = await plantService.refreshFromFirestore(auth.user.uid);
-  } catch {
-    plantes = await plantService.getPlants(auth.user.uid);
+    evenements.value = construireEvenements(plantes);
+  } catch (error: unknown) {
+    console.warn('Historique hors ligne', error);
   }
 
-  evenements.value = plantes
+  loading.value = false;
+}
+
+function construireEvenements(plantes: Awaited<ReturnType<typeof plantService.getPlants>>): Evenement[] {
+  return plantes
     .flatMap((plant) => (plant.historiqueArrosage ?? []).map((date) => ({
       plantId: plant.id ?? '',
       nom: plant.nom,
       date,
     })))
     .sort((a, b) => b.date.localeCompare(a.date));
-  loading.value = false;
 }
 
-onIonViewWillEnter(chargerHistorique);
+onMounted(chargerHistorique);
 </script>
 
 <style scoped>
