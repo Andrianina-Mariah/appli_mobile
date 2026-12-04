@@ -50,21 +50,21 @@ async function chargerHistorique() {
     return;
   }
 
-  let plantes = await plantService.getPlants(auth.user.uid);
-  evenements.value = construireEvenements(plantes);
+  const uid = auth.user.uid;
+  const plantesLocales = await plantService.getPlants(uid);
+  afficherEvenements(plantesLocales);
+  loading.value = false;
 
   try {
-    plantes = await plantService.refreshFromFirestore(auth.user.uid);
-    evenements.value = construireEvenements(plantes);
+    const plantesDistantes = await plantService.refreshFromFirestore(uid);
+    afficherEvenements(plantesDistantes);
   } catch (error: unknown) {
-    console.warn('Historique hors ligne', error);
+    console.warn('Historique Firestore indisponible', error);
   }
-
-  loading.value = false;
 }
 
-function construireEvenements(plantes: Awaited<ReturnType<typeof plantService.getPlants>>): Evenement[] {
-  return plantes
+function afficherEvenements(plantes: Awaited<ReturnType<typeof plantService.getPlants>>) {
+  evenements.value = plantes
     .flatMap((plant) => (plant.historiqueArrosage ?? []).map((date) => ({
       plantId: plant.id ?? '',
       nom: plant.nom,
