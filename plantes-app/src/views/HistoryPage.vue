@@ -27,8 +27,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { IonPage, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent, IonSpinner, IonIcon, IonList, IonItem, IonLabel } from '@ionic/vue';
+import { ref } from 'vue';
+import { onIonViewWillEnter, IonPage, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent, IonSpinner, IonIcon, IonList, IonItem, IonLabel } from '@ionic/vue';
 import { leafOutline, waterOutline } from 'ionicons/icons';
 import { useAuthStore } from '../stores/auth.store';
 import { plantService } from '../services/plant.service';
@@ -37,7 +37,7 @@ interface Evenement { plantId: string; nom: string; date: string }
 const loading = ref(true);
 const evenements = ref<Evenement[]>([]);
 
-onMounted(async () => {
+const loadHistorique = async () => {
   const auth = useAuthStore();
   if (auth.user) {
     const plantes = await plantService.getPlants(auth.user.uid);
@@ -46,7 +46,9 @@ onMounted(async () => {
     ).sort((a, b) => b.date.localeCompare(a.date));
   }
   loading.value = false;
-});
+};
+
+onIonViewWillEnter(loadHistorique);
 </script>
 
 <style scoped>

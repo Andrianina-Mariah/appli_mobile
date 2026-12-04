@@ -1,8 +1,9 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
+
 import type { Plant } from '../models/plant.model';
-import { sqliteService } from './sqlite.service';
+import { ajouterJours, prochainArrosage } from '../utils/plant-dates';
 import { settingsService } from './settings.service';
-import { ajouterJours, joursDeRetard, prochainArrosage } from '../utils/plant-dates';
+import { sqliteService } from './sqlite.service';
 
 export const HEURE_DEFAUT = '09:00';
 export const NB_RELANCES = 2;
@@ -15,7 +16,18 @@ function notificationIds(plant: Plant): number[] {
 
 export async function demanderPermission(): Promise<boolean> {
   const permission = await LocalNotifications.requestPermissions();
-  return permission.display === 'granted';
+  if (permission.display !== 'granted') return false;
+
+  await LocalNotifications.createChannel({
+    id: 'arrosage-plantes',
+    name: 'Rappels d’arrosage',
+    description: 'Notifications pour les rappels d’arrosage',
+    importance: 5,
+    visibility: 1,
+    vibration: true,
+    sound: 'default',
+  });
+  return true;
 }
 
 export async function annulerRappels(plant: Plant): Promise<void> {
@@ -49,7 +61,14 @@ export async function planifierRappels(plant: Plant): Promise<void> {
       : offset === 1
         ? `${plant.nom} attend toujours son eau`
         : `${plant.nom} est en retard d’arrosage`;
-    notifications.push({ id, title: 'Rappel d’arrosage', body: message, schedule: { at: date, allowWhileIdle: true }, extra: { plantId: plant.id } });
+    notifications.push({
+      id,
+      title: 'Rappel d’arrosage',
+      body: message,
+      channelId: 'arrosage-plantes',
+      schedule: { at: date, allowWhileIdle: true },
+      extra: { plantId: plant.id },
+    });
   }
   if (notifications.length) await LocalNotifications.schedule({ notifications });
 }

@@ -38,6 +38,7 @@ import { plantService } from '../services/plant.service';
 import { storageService } from '../services/storage.service';
 import { dateLocaleISO, prochainArrosage } from '../utils/plant-dates';
 import { annulerRappels, planifierRappels } from '../services/notification.service';
+import { syncService } from '../services/sync.service';
 
 const route = useRoute(); const router = useRouter();
 const plant = ref<Plant | null>(null); const loading = ref(true); const watering = ref(false);
@@ -55,7 +56,9 @@ async function marquerArrosee() {
     plant.value.historiqueArrosage = [today, ...(plant.value.historiqueArrosage ?? [])]
       .filter((date, index, dates) => dates.indexOf(date) === index);
     plant.value.updatedAt = Date.now();
-    await plantService.savePlant(plant.value); await planifierRappels(plant.value);
+    await plantService.savePlant(plant.value);
+    await syncService.syncPending();
+    await planifierRappels(plant.value);
     const toast = await toastController.create({ message: 'Arrosage enregistré', duration: 5000, buttons: [{ text: 'Annuler', role: 'cancel' }] });
     await toast.present();
   } finally { watering.value = false; }
