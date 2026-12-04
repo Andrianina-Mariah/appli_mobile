@@ -51,7 +51,7 @@ onMounted(async () => {
   if (existing) {
     nom.value = existing.nom; espece.value = existing.espece; exposition.value = existing.exposition;
     frequence.value = existing.frequenceArrosage; dernierArrosage.value = existing.dernierArrosage; notes.value = existing.notes ?? '';
-    previewUrl.value = existing.photoUrl ?? ''; photoBlob.value = null;
+    previewUrl.value = existing.photoUrl || existing.photoBase64 || ''; photoBlob.value = null;
   }
   loading.value = false;
 });
@@ -66,6 +66,15 @@ async function capture(source: 'camera' | 'gallery') {
   catch { const toast = await toastController.create({ message: 'Permission caméra refusée. Utilisez la galerie.', duration: 3500 }); await toast.present(); }
 }
 
+async function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 async function save() {
   if (!isValid.value) return;
   saving.value = true;
@@ -77,7 +86,7 @@ async function save() {
       nom: nom.value.trim(), espece: espece.value.trim(), exposition: exposition.value,
       frequenceArrosage: Number(frequence.value), dernierArrosage: dernierArrosage.value,
       notifBaseId: existing?.notifBaseId ?? Math.floor(Math.random() * 200_000_000),
-      photoUrl: existing?.photoUrl, notes: notes.value.trim(), updatedAt: Date.now(),
+      photoUrl: existing?.photoUrl, photoBase64: existing?.photoBase64, notes: notes.value.trim(), updatedAt: Date.now(),
     };
     await plantService.savePlant(plant);
     if (photoBlob.value) {
@@ -86,9 +95,15 @@ async function save() {
         await plantService.savePlant(plant);
       } catch (error: unknown) {
         console.error('Erreur upload photo', error);
-        const code = (error as { code?: string }).code ?? '';
-        const detail = code === 'storage/unauthorized' ? 'Accès Storage refusé' : 'Échec de l’upload';
-        const toast = await toastController.create({ message: `${detail}. Enregistrement sans photo ?`, duration: 5000, buttons: [{ text: 'Réessayer', handler: () => void save() }, { text: 'Sans photo', role: 'cancel' }] });
+        const fallback = await blobToBase64(photoBlob.value);
+        plant.photoBase64 = fallback;
+        plant.photoUrl = undefined;
+        await plantService.savePlant(plant);
+        const toast = await toastController.create({
+          message: 'Stockage distant indisponible : photo enregistrée en secours',
+          duration: 4000,
+          color: 'warning',
+        });
         await toast.present();
       }
     }

@@ -2,7 +2,7 @@
   <ion-card button @click="$emit('open', plant)">
     <ion-card-header>
       <div class="plant-row">
-        <img :src="plant.photoUrl || '/src/assets/plant-default.svg'" alt="" class="plant-photo" />
+        <img :src="plant.photoUrl || plant.photoBase64 || '/src/assets/plant-default.svg'" alt="" class="plant-photo" />
         <div class="plant-info">
           <ion-card-title>{{ plant.nom }}</ion-card-title>
           <ion-card-subtitle>{{ plant.espece }}</ion-card-subtitle>

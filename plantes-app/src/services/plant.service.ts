@@ -10,8 +10,10 @@ import {
   where,
   type DocumentData,
 } from 'firebase/firestore';
+
 import { db } from '../firebase/config';
 import type { Plant } from '../models/plant.model';
+
 import { sqliteService, type LocalPlant } from './sqlite.service';
 
 function fromFirestore(id: string, data: DocumentData): Plant {
@@ -63,6 +65,7 @@ export const plantService = {
       dernierArrosage: plant.dernierArrosage,
       notifBaseId: plant.notifBaseId,
       photoUrl: plant.photoUrl ?? null,
+      photoBase64: plant.photoBase64 ?? null,
       notes: plant.notes ?? null,
       updatedAt: plant.updatedAt,
       historiqueArrosage: plant.historiqueArrosage ?? [],

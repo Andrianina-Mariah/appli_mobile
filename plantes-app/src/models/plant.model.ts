@@ -8,6 +8,7 @@ export interface Plant {
   dernierArrosage: string;
   notifBaseId: number;
   photoUrl?: string;
+  photoBase64?: string;
   notes?: string;
   updatedAt: number;
   historiqueArrosage?: string[];

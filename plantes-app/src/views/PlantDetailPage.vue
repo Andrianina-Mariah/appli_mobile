@@ -4,7 +4,7 @@
     <ion-content class="ion-padding">
       <ion-spinner v-if="loading" />
       <div v-else-if="plant">
-        <img :src="plant.photoUrl || '/src/assets/plant-default.svg'" class="detail-photo" alt="" />
+        <img :src="plant.photoUrl || plant.photoBase64 || '/src/assets/plant-default.svg'" class="detail-photo" alt="" />
         <h1>{{ plant.nom }}</h1><p class="species">{{ plant.espece }}</p>
         <ion-list>
           <ion-item><ion-label>Exposition</ion-label><ion-note slot="end">{{ expositionLabel }}</ion-note></ion-item>

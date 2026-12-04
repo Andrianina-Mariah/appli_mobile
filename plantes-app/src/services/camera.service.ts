@@ -4,14 +4,15 @@ export type PhotoSource = 'camera' | 'gallery';
 
 export const cameraService = {
   async takePhoto(source: PhotoSource): Promise<Blob | null> {
-    const permission = await Camera.checkPermissions();
-    if (permission.camera !== 'granted' && source === 'camera') {
-      const requested = await Camera.requestPermissions({ permissions: ['camera'] });
-      if (requested.camera !== 'granted') throw new Error('CAMERA_PERMISSION_DENIED');
-    }
-    if (permission.photos !== 'granted' && source === 'gallery') {
-      const requested = await Camera.requestPermissions({ permissions: ['photos'] });
-      if (requested.photos !== 'granted') throw new Error('GALLERY_PERMISSION_DENIED');
+    let permission;
+    if (source === 'camera') {
+      permission = await Camera.requestPermissions({ permissions: ['camera'] });
+      if (permission.camera !== 'granted') throw new Error('CAMERA_PERMISSION_DENIED');
+    } else {
+      permission = await Camera.requestPermissions({ permissions: ['photos'] });
+      if (permission.photos !== 'granted' && permission.photos !== 'limited') {
+        throw new Error('GALLERY_PERMISSION_DENIED');
+      }
     }
 
     const photo = await Camera.getPhoto({

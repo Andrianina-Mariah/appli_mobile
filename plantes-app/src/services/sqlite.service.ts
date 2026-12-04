@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite';
+
 import type { Plant } from '../models/plant.model';
 
 const sqlite = new SQLiteConnection(CapacitorSQLite);
@@ -39,7 +40,8 @@ export const sqliteService = {
       updatedAt INTEGER NOT NULL,
       sync_pending INTEGER NOT NULL DEFAULT 1,
       deleted INTEGER NOT NULL DEFAULT 0,
-      historiqueArrosage TEXT NOT NULL DEFAULT '[]'
+      historiqueArrosage TEXT NOT NULL DEFAULT '[]',
+      photoBase64 TEXT
     )`);
     try {
       await database.execute("ALTER TABLE plants ADD COLUMN historiqueArrosage TEXT NOT NULL DEFAULT '[]'");
@@ -87,12 +89,12 @@ export const sqliteService = {
     await this.init();
     await database!.run(
       `INSERT OR REPLACE INTO plants
-       (id,userId,nom,espece,exposition,frequenceArrosage,dernierArrosage,notifBaseId,photoUrl,notes,updatedAt,sync_pending,deleted,historiqueArrosage)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+       (id,userId,nom,espece,exposition,frequenceArrosage,dernierArrosage,notifBaseId,photoUrl,photoBase64,notes,updatedAt,sync_pending,deleted,historiqueArrosage)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [plant.id, plant.userId, plant.nom, plant.espece, plant.exposition,
        plant.frequenceArrosage, plant.dernierArrosage, plant.notifBaseId,
-       plant.photoUrl ?? null, plant.notes ?? null, plant.updatedAt,
-       plant.sync_pending ?? 1, plant.deleted ?? 0,
+       plant.photoUrl ?? null, plant.photoBase64 ?? null, plant.notes ?? null,
+       plant.updatedAt, plant.sync_pending ?? 1, plant.deleted ?? 0,
        JSON.stringify(plant.historiqueArrosage ?? [])],
     );
   },

@@ -2,25 +2,37 @@
 http://ionicframework.com/docs/theming/ */
 
 :root {
-  --ion-color-primary: #3f7d56;
-  --ion-color-primary-rgb: 63,125,86;
-  --ion-color-primary-shade: #376e4d;
-  --ion-color-primary-tint: #528b67;
-  --ion-color-success: #4f9565;
-  --ion-background-color: #f5f8f4;
-  --ion-toolbar-background: #f5f8f4;
+  --ion-color-primary: #226e4f;
+  --ion-color-primary-rgb: 34,110,79;
+  --ion-color-primary-shade: #1c6045;
+  --ion-color-primary-tint: #3a7f61;
+  --ion-color-success: #2f8f62;
+  --ion-color-warning: #d88a22;
+  --ion-color-danger: #c84b4b;
+  --ion-background-color: #f4f7f5;
+  --ion-toolbar-background: #ffffff;
   --ion-card-background: #ffffff;
-  --ion-border-color: #e5ece5;
-  --app-water-soft: #eaf4f0;
+  --ion-text-color: #17251f;
+  --ion-border-color: #dde7e1;
+  --app-water-soft: #edf6f1;
+  --app-card-shadow: 0 8px 24px rgba(31, 74, 53, 0.08);
 }
 
-ion-content { --background: #f5f8f4; }
-ion-toolbar { --border-width: 0 !important; }
-ion-card { border-radius: 20px; box-shadow: 0 10px 30px rgba(53,92,64,.08); }
-ion-menu { --width: 280px; }
+ion-content { --background: #f4f7f5; --color: #17251f; }
+ion-toolbar { --background: #ffffff; --color: #17251f; --border-width: 0; }
+ion-title { --color: #17251f; font-weight: 750; }
+ion-card { border-radius: 20px; background: #ffffff; box-shadow: var(--app-card-shadow); }
+ion-card-title, ion-card-subtitle, h1, h2, h3, ion-label, ion-note { color: #17251f; }
+ion-item { --background: #ffffff; --color: #17251f; border-radius: 12px; }
+ion-input, ion-textarea, ion-select { --color: #17251f; --placeholder-color: #718078; }
+ion-button { --border-radius: 12px; text-transform: none; font-weight: 700; }
+ion-menu { --width: 280px; --background: #ffffff; }
+ion-searchbar { --background: #ffffff; --color: #17251f; --placeholder-color: #718078; --icon-color: #226e4f; --border-radius: 14px; }
 
-ion-title, h1, h2, h3, ion-card-title, ion-card-subtitle, ion-label, ion-item {
-  color: #203229;
-}
-.heure-active, .heure-suivante { color: #203229; }
-.heure-active strong, .heure-suivante strong { color: var(--ion-color-primary); }
+.heure-active,
+.heure-suivante,
+ion-content,
+ion-content p,
+ion-content h1,
+ion-content h2,
+ion-content h3 { color: #17251f; }
